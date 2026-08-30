@@ -10,7 +10,7 @@
   - Verify: parser unit/integration tests pass with transformed and compound fixtures.
   - Files: `src/grozecheck/models.py`, `src/grozecheck/svg_input.py`, `tests/test_svg_input.py`.
 
-- [ ] Task 3: Geometry rules G001-G005
+- [x] Task 3: Geometry rules G001-G005
   - Acceptance: each rule has a minimal positive and negative test; G003/G005 remain mutually exclusive.
   - Verify: `uv run pytest tests/test_rules.py`.
   - Files: `src/grozecheck/rules.py`, `tests/test_rules.py`.
