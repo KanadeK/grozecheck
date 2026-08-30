@@ -15,7 +15,7 @@
   - Verify: `uv run pytest tests/test_rules.py`.
   - Files: `src/grozecheck/rules.py`, `tests/test_rules.py`.
 
-- [ ] Task 4: Deterministic evidence reports
+- [x] Task 4: Deterministic evidence reports
   - Acceptance: JSON, CSV, generated SVG, and script-free HTML are escaped, ordered, formula-safe, and byte-stable.
   - Verify: renderer tests compare two independent runs and parse every artifact.
   - Files: `src/grozecheck/reports.py`, `tests/test_reports.py`.
