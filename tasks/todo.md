@@ -5,7 +5,7 @@
   - Verify: focused version and fixture tests fail first, then pass.
   - Files: `pyproject.toml`, `src/grozecheck/__init__.py`, `tests/test_version.py`, `examples/*`.
 
-- [ ] Task 2: Secure actual-size SVG boundary
+- [x] Task 2: Secure actual-size SVG boundary
   - Acceptance: supported shapes become stable millimeter polygons; unsafe, ambiguous-scale, unclosed, invalid, and over-budget inputs fail fast.
   - Verify: parser unit/integration tests pass with transformed and compound fixtures.
   - Files: `src/grozecheck/models.py`, `src/grozecheck/svg_input.py`, `tests/test_svg_input.py`.

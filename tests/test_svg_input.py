@@ -1,0 +1,99 @@
+from pathlib import Path
+
+import pytest
+
+from grozecheck.svg_input import PatternInputError, load_pattern
+
+EXAMPLES = Path(__file__).parents[1] / "examples"
+
+
+def test_loads_actual_size_shapes_as_millimeter_pieces() -> None:
+    pattern = load_pattern(EXAMPLES / "clean-panel.svg", flatness_mm=0.2)
+
+    assert pattern.width_mm == pytest.approx(80.0)
+    assert pattern.height_mm == pytest.approx(40.0)
+    assert [piece.id for piece in pattern.pieces] == ["clear-sky", "round-sun"]
+    assert pattern.pieces[0].polygon.area > 800
+    assert pattern.pieces[1].polygon.area == pytest.approx(706.9, rel=0.01)
+
+
+def test_preserves_compound_path_hole_topology() -> None:
+    pattern = load_pattern(EXAMPLES / "risky-panel.svg", flatness_mm=0.2)
+
+    hole_piece = pattern.pieces[0]
+    assert hole_piece.id == "enclosed-hole"
+    assert hole_piece.hole_count == 1
+    assert len(hole_piece.polygon.interiors) == 1
+
+
+def test_unitless_dimensions_require_an_explicit_scale() -> None:
+    with pytest.raises(PatternInputError, match="--mm-per-unit"):
+        load_pattern(EXAMPLES / "invalid-scale.svg", flatness_mm=0.2)
+
+    pattern = load_pattern(EXAMPLES / "invalid-scale.svg", flatness_mm=0.2, mm_per_unit=0.5)
+    assert pattern.width_mm == pytest.approx(50.0)
+    assert pattern.height_mm == pytest.approx(25.0)
+    assert pattern.pieces[0].polygon.bounds == pytest.approx((2.5, 2.5, 47.5, 22.5))
+
+
+def test_reifies_group_transforms_before_scaling(tmp_path: Path) -> None:
+    source = tmp_path / "transformed.svg"
+    source.write_text(
+        """<svg xmlns="http://www.w3.org/2000/svg" width="40mm" height="20mm" viewBox="0 0 40 20">
+        <g transform="translate(10 5)">
+          <rect id="moved" x="0" y="0" width="20" height="10" fill="#000"/>
+        </g>
+        </svg>""",
+        encoding="utf-8",
+    )
+
+    pattern = load_pattern(source, flatness_mm=0.2)
+
+    assert pattern.pieces[0].polygon.bounds == pytest.approx((10.0, 5.0, 30.0, 15.0))
+
+
+@pytest.mark.parametrize(
+    ("body", "message"),
+    [
+        (
+            '<!DOCTYPE svg [<!ENTITY xxe SYSTEM "file:///secret">]>'
+            '<svg xmlns="http://www.w3.org/2000/svg" width="10mm" height="10mm"/>',
+            "DOCTYPE and entities",
+        ),
+        (
+            '<svg xmlns="http://www.w3.org/2000/svg" width="10mm" height="10mm">'
+            "<script>1</script></svg>",
+            "unsupported SVG element",
+        ),
+        (
+            '<svg xmlns="http://www.w3.org/2000/svg" width="10mm" height="10mm">'
+            '<path id="open" d="M0 0 L10 0" fill="#000"/></svg>',
+            "closed contour",
+        ),
+        (
+            '<svg xmlns="http://www.w3.org/2000/svg" width="10mm" height="10mm">'
+            '<path id="bow" d="M0 0 L10 10 L0 10 L10 0 Z" fill="#000"/></svg>',
+            "invalid polygon",
+        ),
+    ],
+)
+def test_rejects_unsafe_or_partial_svg_inputs(tmp_path: Path, body: str, message: str) -> None:
+    source = tmp_path / "bad.svg"
+    source.write_text(body, encoding="utf-8")
+
+    with pytest.raises(PatternInputError, match=message):
+        load_pattern(source, flatness_mm=0.2)
+
+
+def test_rejects_duplicate_piece_ids(tmp_path: Path) -> None:
+    source = tmp_path / "duplicate.svg"
+    source.write_text(
+        """<svg xmlns="http://www.w3.org/2000/svg" width="30mm" height="10mm">
+        <rect id="same" x="0" y="0" width="10" height="10" fill="#000"/>
+        <rect id="same" x="20" y="0" width="10" height="10" fill="#000"/>
+        </svg>""",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(PatternInputError, match="duplicate piece id"):
+        load_pattern(source, flatness_mm=0.2)
