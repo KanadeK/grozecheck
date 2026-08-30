@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import shutil
+import tomllib
 import zipfile
 from pathlib import Path
 
@@ -17,8 +18,10 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--tag", required=True)
     arguments = parser.parse_args()
-    if not arguments.tag.startswith("v"):
-        parser.error("--tag must start with v")
+    metadata = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    expected_tag = f"v{metadata['project']['version']}"
+    if arguments.tag != expected_tag:
+        parser.error(f"--tag must match package version: {expected_tag}")
 
     _recreate(RELEASE)
     artifacts = sorted((*DIST.glob("*.whl"), *DIST.glob("*.tar.gz")))

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import math
 import re
 from pathlib import Path
@@ -70,7 +71,7 @@ def load_pattern(
     width_mm, height_mm, uses_override = _physical_size(root, mm_per_unit)
 
     try:
-        svg = SVG.parse(source, reify=True, ppi=96.0, on_error="raise")
+        svg = SVG.parse(io.BytesIO(raw), reify=True, ppi=96.0, on_error="raise")
     except Exception as exc:
         raise PatternInputError(f"SVG parser rejected the document: {exc}") from exc
 
@@ -229,13 +230,26 @@ def _parse_length(value: str | None, name: str) -> tuple[float, str | None]:
 
 def _is_visible_filled(element: Shape) -> bool:
     fill = getattr(element, "fill", None)
-    if fill is None or getattr(fill, "value", None) is None:
+    if fill is None or getattr(fill, "value", None) is None or getattr(fill, "alpha", 255) == 0:
         return False
     values = getattr(element, "values", {})
-    return values.get("display") != "none" and values.get("visibility") not in {
-        "hidden",
-        "collapse",
-    }
+    return (
+        not _zero_opacity(values.get("opacity"))
+        and values.get("display") != "none"
+        and values.get("visibility") not in {"hidden", "collapse"}
+    )
+
+
+def _zero_opacity(raw: object) -> bool:
+    if not isinstance(raw, str):
+        return False
+    value = raw.strip()
+    if value.endswith("%"):
+        value = value[:-1]
+    try:
+        return float(value) == 0
+    except ValueError:
+        return False
 
 
 def _flatten_subpath(subpath: Any, tolerance: float) -> tuple[tuple[float, float], ...]:

@@ -1,7 +1,10 @@
+import hashlib
 from pathlib import Path
+from xml.etree import ElementTree
 
 import pytest
 
+import grozecheck.svg_input as svg_input
 from grozecheck.svg_input import PatternInputError, load_pattern
 
 EXAMPLES = Path(__file__).parents[1] / "examples"
@@ -120,6 +123,16 @@ def test_rejects_duplicate_piece_ids(tmp_path: Path) -> None:
             "no supported visible filled pieces",
         ),
         (
+            '<svg xmlns="http://www.w3.org/2000/svg" width="10mm" height="10mm">'
+            '<rect width="10" height="10" fill="#000" opacity="0"/></svg>',
+            "no supported visible filled pieces",
+        ),
+        (
+            '<svg xmlns="http://www.w3.org/2000/svg" width="10mm" height="10mm">'
+            '<rect width="10" height="10" fill="#000" fill-opacity="0"/></svg>',
+            "no supported visible filled pieces",
+        ),
+        (
             '<svg xmlns="http://www.w3.org/2000/svg" height="10mm"/>',
             "width is required",
         ),
@@ -143,3 +156,31 @@ def test_rejects_missing_file_and_physical_scale_override(tmp_path: Path) -> Non
 
     with pytest.raises(PatternInputError, match="cannot override physical"):
         load_pattern(EXAMPLES / "clean-panel.svg", flatness_mm=0.2, mm_per_unit=1.0)
+
+
+def test_analysis_uses_the_same_bytes_that_passed_preflight(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = tmp_path / "changing.svg"
+    original = (
+        b'<svg xmlns="http://www.w3.org/2000/svg" width="10mm" height="10mm">'
+        b'<rect id="original" width="10" height="10" fill="#000"/></svg>'
+    )
+    replacement = (
+        '<svg xmlns="http://www.w3.org/2000/svg" width="10mm" height="10mm">'
+        '<rect id="replacement" width="10" height="10" fill="#000"/></svg>'
+    )
+    source.write_bytes(original)
+    preflight = svg_input._preflight_xml
+
+    def replace_after_preflight(raw: bytes) -> ElementTree.Element:
+        root = preflight(raw)
+        source.write_text(replacement, encoding="utf-8")
+        return root
+
+    monkeypatch.setattr(svg_input, "_preflight_xml", replace_after_preflight)
+
+    pattern = load_pattern(source, flatness_mm=0.2)
+
+    assert pattern.source_sha256 == hashlib.sha256(original).hexdigest()
+    assert [piece.id for piece in pattern.pieces] == ["original"]
