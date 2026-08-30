@@ -30,7 +30,7 @@
   - Verify: `uv run python scripts/check.py` and remote CI.
   - Files: `scripts/check.py`, `.github/workflows/ci.yml`, `.github/workflows/release.yml`, configuration files.
 
-- [ ] Task 7: User and contributor documentation
+- [x] Task 7: User and contributor documentation
   - Acceptance: README shows real clean/risky output, troubleshooting maps every failure to a repair, and contribution/security/release boundaries are explicit.
   - Verify: fresh-reader command rehearsal from the built wheel.
   - Files: `README.md`, `docs/troubleshooting.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`.
