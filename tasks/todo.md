@@ -20,7 +20,7 @@
   - Verify: renderer tests compare two independent runs and parse every artifact.
   - Files: `src/grozecheck/reports.py`, `tests/test_reports.py`.
 
-- [ ] Task 5: CLI vertical slice
+- [x] Task 5: CLI vertical slice
   - Acceptance: clean/risky/invalid/occupied-output paths return 0/1/2 exactly and `explain` covers every rule.
   - Verify: `uv run pytest tests/test_cli.py` plus documented manual commands.
   - Files: `src/grozecheck/cli.py`, `src/grozecheck/__main__.py`, `tests/test_cli.py`.
