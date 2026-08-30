@@ -1,0 +1,32 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.11.20"
+          enable-cache: true
+          python-version: "3.12"
+      - run: uv sync --locked --all-groups
+      - run: uv run python scripts/check.py
+      - run: uv run python scripts/package_release.py --tag "${{ github.ref_name }}"
+      - name: Publish immutable GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release create "${{ github.ref_name }}" release/*
+          --verify-tag
+          --generate-notes
+          --title "GrozeCheck ${{ github.ref_name }}"

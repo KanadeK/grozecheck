@@ -97,3 +97,49 @@ def test_rejects_duplicate_piece_ids(tmp_path: Path) -> None:
 
     with pytest.raises(PatternInputError, match="duplicate piece id"):
         load_pattern(source, flatness_mm=0.2)
+
+
+@pytest.mark.parametrize(
+    ("body", "message"),
+    [
+        ("<not-svg/>", "root must be"),
+        ("<svg>", "invalid SVG XML"),
+        (
+            '<svg xmlns="http://www.w3.org/2000/svg" width="10mm" height="10mm">'
+            '<use href="https://example.invalid/piece.svg#x"/></svg>',
+            "external SVG references",
+        ),
+        (
+            '<svg xmlns="http://www.w3.org/2000/svg" width="10mm" height="10mm">'
+            '<rect width="10" height="10" fill="url(#paint)"/></svg>',
+            "URL paint",
+        ),
+        (
+            '<svg xmlns="http://www.w3.org/2000/svg" width="10mm" height="10mm">'
+            '<rect width="10" height="10" fill="none"/></svg>',
+            "no supported visible filled pieces",
+        ),
+        (
+            '<svg xmlns="http://www.w3.org/2000/svg" height="10mm"/>',
+            "width is required",
+        ),
+        (
+            '<svg xmlns="http://www.w3.org/2000/svg" width="10mm" height="10px"/>',
+            "must both use physical or unitless units",
+        ),
+    ],
+)
+def test_rejects_other_unsupported_svg_boundaries(tmp_path: Path, body: str, message: str) -> None:
+    source = tmp_path / "unsupported.svg"
+    source.write_text(body, encoding="utf-8")
+
+    with pytest.raises(PatternInputError, match=message):
+        load_pattern(source, flatness_mm=0.2)
+
+
+def test_rejects_missing_file_and_physical_scale_override(tmp_path: Path) -> None:
+    with pytest.raises(PatternInputError, match="cannot read SVG"):
+        load_pattern(tmp_path / "missing.svg", flatness_mm=0.2)
+
+    with pytest.raises(PatternInputError, match="cannot override physical"):
+        load_pattern(EXAMPLES / "clean-panel.svg", flatness_mm=0.2, mm_per_unit=1.0)

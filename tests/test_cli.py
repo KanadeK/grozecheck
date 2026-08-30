@@ -1,3 +1,5 @@
+import runpy
+import sys
 from pathlib import Path
 
 import pytest
@@ -121,3 +123,15 @@ def test_explain_covers_each_rule(rule_id: str, capsys: pytest.CaptureFixture[st
 def test_explain_unknown_rule_exits_two(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["explain", "G999"]) == 2
     assert "unknown rule ID" in capsys.readouterr().err
+
+
+def test_python_module_entry_point(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(sys, "argv", ["grozecheck", "--version"])
+
+    with pytest.raises(SystemExit) as exit_info:
+        runpy.run_module("grozecheck", run_name="__main__")
+
+    assert exit_info.value.code == 0
+    assert capsys.readouterr().out.strip() == f"grozecheck {__version__}"
