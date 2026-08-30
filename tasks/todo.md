@@ -1,6 +1,6 @@
 # GrozeCheck v0.1.0 tasks
 
-- [ ] Task 1: Package and fixture foundation
+- [x] Task 1: Package and fixture foundation
   - Acceptance: package imports, version prints, clean/risky/invalid SVG fixtures are invented and licensed.
   - Verify: focused version and fixture tests fail first, then pass.
   - Files: `pyproject.toml`, `src/grozecheck/__init__.py`, `tests/test_version.py`, `examples/*`.

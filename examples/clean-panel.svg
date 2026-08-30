@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80mm" height="40mm" viewBox="0 0 80 40">
+  <title>GrozeCheck clean invented panel</title>
+  <rect id="clear-sky" x="4" y="4" width="30" height="30" rx="8" fill="#7dd3fc"/>
+  <circle id="round-sun" cx="58" cy="20" r="15" fill="#facc15"/>
+</svg>

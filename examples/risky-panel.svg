@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="140mm" height="95mm" viewBox="0 0 140 95">
+  <title>GrozeCheck risky invented panel</title>
+  <path id="enclosed-hole" fill="#60a5fa" fill-rule="evenodd"
+        d="M 4,4 H 34 V 34 H 4 Z M 13,13 H 25 V 25 H 13 Z"/>
+  <polygon id="inward-notch" fill="#fb7185"
+           points="42,4 76,4 76,34 64,34 59,18 54,34 42,34"/>
+  <path id="narrow-neck" fill="#a78bfa"
+        d="M 84,4 H 104 V 16 H 120 V 4 H 140 V 34 H 120 V 22 H 104 V 34 H 84 Z"/>
+  <polygon id="fragile-tip" fill="#f59e0b" points="4,86 14,42 24,86"/>
+  <rect id="thin-sliver" x="36" y="48" width="6" height="36" fill="#34d399"/>
+</svg>
