@@ -35,7 +35,7 @@
   - Verify: fresh-reader command rehearsal from the built wheel.
   - Files: `README.md`, `docs/troubleshooting.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`.
 
-- [ ] Task 8: Public v0.1.0 closure
+- [x] Task 8: Public v0.1.0 closure
   - Acceptance: public repo, green main/tag CI, annotated tag, exact Release assets/checksums, public-download smoke, single intended contributor, and Gmail notification.
   - Verify: public API/CLI inspection and recorded message ID.
   - Files: Git/GitHub/Gmail state only.
