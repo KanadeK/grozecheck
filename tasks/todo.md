@@ -25,7 +25,7 @@
   - Verify: `uv run pytest tests/test_cli.py` plus documented manual commands.
   - Files: `src/grozecheck/cli.py`, `src/grozecheck/__main__.py`, `tests/test_cli.py`.
 
-- [ ] Task 6: Release-equivalent gate and CI
+- [x] Task 6: Release-equivalent gate and CI
   - Acceptance: >=90% branch coverage, lint, format, typing, audit, deterministic build, archive inspection, and isolated install pass on Windows and Linux.
   - Verify: `uv run python scripts/check.py` and remote CI.
   - Files: `scripts/check.py`, `.github/workflows/ci.yml`, `.github/workflows/release.yml`, configuration files.
